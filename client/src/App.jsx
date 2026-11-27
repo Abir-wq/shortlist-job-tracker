@@ -11,7 +11,6 @@ import { CheckCircle2, X } from "lucide-react";
 import { api } from "./api";
 import Layout from "./components/Layout";
 import { ErrorBox, Loading, Empty } from "./components/UI";
-import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Applications from "./pages/Applications";
 import ApplicationEditor from "./pages/ApplicationEditor";
@@ -39,29 +38,12 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
-  const [user, setUser] = useState(null);
-  const [checking, setChecking] = useState(true);
-  const [authError, setAuthError] = useState("");
+  const user = { name: "Guest", id: "local-demo" };
   const [apps, setApps] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
-  async function checkSession() {
-    setAuthError("");
-    setChecking(true);
-    try {
-      const data = await api("/auth/me");
-      setUser(data.user);
-    } catch (e) {
-      setAuthError(e.message);
-    } finally {
-      setChecking(false);
-    }
-  }
-  useEffect(() => {
-    checkSession();
-  }, []);
   async function load() {
     setLoading(true);
     setError("");
@@ -69,34 +51,19 @@ export default function App() {
       setApps(await api("/applications"));
     } catch (e) {
       setError(e.message);
-      if (e.status === 401) {
-        setUser(null);
-        await checkSession();
-      }
     } finally {
       setLoading(false);
     }
   }
   useEffect(() => {
-    if (user) load();
-    else setApps([]);
-  }, [user?.id]);
+    load();
+  }, []);
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(""), 4500);
       return () => clearTimeout(timer);
     }
   }, [toast]);
-  async function logout() {
-    try {
-      await api("/auth/logout", { method: "POST" });
-      setUser(null);
-      setApps([]);
-      await checkSession();
-    } catch (e) {
-      setError(e.message);
-    }
-  }
   async function save(body, id) {
     const item = await api(id ? `/applications/${id}` : "/applications", {
       method: id ? "PUT" : "POST",
@@ -144,26 +111,13 @@ export default function App() {
       setBusy(false);
     }
   }
-  if (checking)
-    return (
-      <div className="initial-loading">
-        <Loading />
-      </div>
-    );
-  if (authError)
-    return (
-      <div className="initial-loading">
-        <ErrorBox error={authError} retry={checkSession} />
-      </div>
-    );
-  if (!user) return <Auth onSuccess={setUser} />;
   return (
     <>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
       <Routes>
-        <Route element={<Layout user={user} logout={logout} />}>
+        <Route element={<Layout user={user} />}>
           <Route
             path="/"
             element={
@@ -225,6 +179,7 @@ export default function App() {
             }
           />
           <Route path="/login" element={<Navigate to="/" replace />} />
+          <Route path="/register" element={<Navigate to="/" replace />} />
           <Route
             path="*"
             element={

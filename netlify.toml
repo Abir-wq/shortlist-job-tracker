@@ -1,16 +1,14 @@
 [build]
-  command = "npm ci --include=dev && npm run build && npm run db:migrate"
+  command = "npm ci --include=dev && npm run build"
   publish = "client/dist"
 
 [functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-  external_node_modules = ["express"]
+  directory = "client/guest-functions"
 
 [[redirects]]
   from = "/api/*"
-  to = "/.netlify/functions/api/:splat"
-  status = 200
+  to = "/404.html"
+  status = 404
   force = true
 
 [[redirects]]

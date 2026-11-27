@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   BriefcaseBusiness,
   MessagesSquare,
-  LogOut,
   Menu,
   X,
   Plus,
@@ -13,7 +12,7 @@ import {
 import { Logo } from "./UI";
 import { initials } from "../utils";
 
-export default function Layout({ user, logout }) {
+export default function Layout({ user }) {
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/", label: "Overview", Icon: LayoutDashboard },
@@ -83,16 +82,8 @@ export default function Layout({ user, logout }) {
           <span className="avatar">{initials(user.name)}</span>
           <div>
             <strong>{user.name}</strong>
-            <small>Your personal workspace</small>
+            <small>Demo · stored on this device</small>
           </div>
-          <button
-            className="icon-button"
-            onClick={logout}
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut size={18} />
-          </button>
         </div>
       </aside>
       <main id="main" className="main-content">
